@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>COCA 20000 每日单词</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f0f1a;--card-bg:#1a1a2e;--card-border:#2a2a4a;--accent:#6c63ff;--accent-glow:#8b83ff;--text:#e0e0f0;--text-secondary:#a0a0c0;--text-muted:#707090;--gold:#f0c060}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);background-image:radial-gradient(ellipse at 50% 0%,rgba(108,99,255,0.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(108,99,255,0.08) 0%,transparent 50%);min-height:100vh;display:flex;align-items:center;justify-content:center;color:var(--text);padding:20px;line-height:1.6}
+.container{width:100%;max-width:560px;animation:fadeInUp 0.6s ease-out}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.header{text-align:center;margin-bottom:24px}
+.header .logo{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px}
+.header h1{font-size:28px;font-weight:700;background:linear-gradient(135deg,var(--accent-glow),#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.progress-wrap{background:var(--card-bg);border-radius:20px;height:6px;margin-bottom:20px;overflow:hidden;border:1px solid var(--card-border)}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#c084fc);border-radius:20px;transition:width 0.8s ease}
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:24px;padding:36px 32px;text-align:center;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.03) inset;transition:transform .3s ease,box-shadow .3s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 80px rgba(108,99,255,.08),0 0 0 1px rgba(255,255,255,.05) inset}
+.card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 50% 50%,rgba(108,99,255,.03) 0%,transparent 50%);pointer-events:none}
+.day-badge{display:inline-block;background:rgba(108,99,255,.15);color:var(--accent-glow);font-size:12px;font-weight:600;letter-spacing:2px;padding:6px 16px;border-radius:20px;margin-bottom:24px;border:1px solid rgba(108,99,255,.25)}
+
+.word{font-size:56px;font-weight:800;letter-spacing:1px;color:#fff;margin-bottom:16px;word-break:break-word}
+.phonetics{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+.phonetic-item{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);padding:8px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+.phonetic-label{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--text-muted);text-transform:uppercase}
+.phonetic-text{font-size:18px;font-family:'Times New Roman',serif;color:var(--text-secondary)}
+.speak-btn{background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-muted);padding:4px;border-radius:50%;transition:color .2s,transform .2s}
+.speak-btn:hover{color:var(--accent-glow);transform:scale(1.2)}
+.speak-btn:active{transform:scale(.95)}
+.speak-btn.speaking{color:var(--accent);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.divider{width:60px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);margin:0 auto 24px;border-radius:2px}
+.translations{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px}
+.trans-tag{background:rgba(255,255,255,.05);color:var(--text-secondary);font-size:14px;padding:6px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.08);max-width:100%;word-break:break-word}
+.trans-tag .pos{font-weight:700;color:var(--accent-glow);margin-right:2px}
+.countdown{margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.06)}
+.countdown-label{font-size:12px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.countdown-time{font-size:22px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums;font-family:'SF Mono','Fira Code','Consolas',monospace}
+.footer{text-align:center;margin-top:24px;font-size:12px;color:var(--text-muted)}
+.footer span{color:var(--gold);font-weight:600}
+.state-msg{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.state-msg .icon{font-size:48px;margin-bottom:16px}
+.state-msg h2{color:var(--text-secondary);margin-bottom:8px}
+.loader{width:40px;height:40px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.card{padding:28px 20px;border-radius:20px}.word{font-size:40px}.phonetics{gap:12px}.phonetic-text{font-size:16px}.header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="container" id="app"><div class="state-msg"><div class="loader"></div><p>正在加载单词数据…</p></div></div>
+<script>
+(function(){
+const S=new Date('2026-08-05T01:00:00'),D=86400000,T=20000;
+let W=null,I=-1,P=null,X=null,A=document.getElementById('app');
+
+function R(){return Math.floor((new Date()-S)/D);}
+function Ix(){const d=R();if(d<0)return -1;if(d>=T)return T;return d;}
+function N(){const d=R();return new Date(S.getTime()+(d<0?0:d+1)*D);}
+function F(t){const d=t-new Date();if(d<=0)return'00:00:00';const h=Math.floor(d/3600000),m=Math.floor((d%3600000)/60000),s=Math.floor((d%60000)/1000);return[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');}
+
+function speak(w){
+if(!X)X=window.speechSynthesis;X.cancel();
+const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=0.85;u.pitch=1;
+const v=X.getVoices(),ev=v.find(x=>x.lang.startsWith('en-US')||x.lang.startsWith('en-GB'));
+if(ev)u.voice=ev;X.speak(u);
+}
+
+function H(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+
+function B(){
+if(P){clearInterval(P);P=null;}
+const d=Math.abs(R());
+A.innerHTML='<div class="header"><div class="logo">📖 COCA 20000</div><h1>每日单词</h1></div><div class="state-msg"><div class="icon">⏳</div><h2>即将开始</h2><p>距离第一个单词还有 <strong>'+d+'</strong> 天</p><p style="margin-top:8px;color:var(--text-muted)">开始时间：'+S.toLocaleString('zh-CN')+'</p></div>';
+}
+
+function E(){
+if(P){clearInterval(P);P=null;}
+A.innerHTML='<div class="header"><div class="logo">📖 COCA 20000</div><h1>每日单词</h1></div><div class="state-msg"><div class="icon">🎉</div><h2>全部完成！</h2><p>你已经学完了全部 '+T.toLocaleString()+' 个单词</p><p style="color:var(--text-muted)">太厉害了！</p></div>';
+}
+
+function RW(o,i){
+const dn=i+1,pr=((dn)/T*100).toFixed(1),tr=PT(o.trans),ns=N();
+let th='';
+if(typeof tr[0]==='string'){
+th=tr.map(t=>'<span class="trans-tag">'+H(t)+'</span>').join('');
+}else{
+th=tr.map(t=>'<span class="trans-tag">'+(t.pos?'<span class="pos">'+H(t.pos)+'</span>':'')+H(t.meaning)+'</span>').join('');
+}
+A.innerHTML='<div class="header"><div class="logo">📖 COCA 20000</div><h1>每日单词</h1></div><div class="progress-wrap"><div class="progress-fill" style="width:'+pr+'%"></div></div><div class="card"><div class="day-badge">📅 第 '+dn.toLocaleString()+' 天 / '+T.toLocaleString()+'</div><div class="word">'+H(o.name)+'</div><div class="phonetics">'+(o.ukphone?'<div class="phonetic-item"><span class="phonetic-label">🇬🇧 英</span><span class="phonetic-text">/'+H(o.ukphone)+'/</span><button class="speak-btn" title="英式发音">🔊</button></div>':'')+(o.usphone?'<div class="phonetic-item"><span class="phonetic-label">🇺🇸 美</span><span class="phonetic-text">/'+H(o.usphone)+'/</span><button class="speak-btn" title="美式发音">🔊</button></div>':'')+'</div><div class="divider"></div><div class="translations">'+th+'</div><div class="countdown"><div class="countdown-label">⏰ 下一个单词倒计时</div><div class="countdown-time" id="cd">'+F(ns)+'</div></div></div><div class="footer">进度：<span>'+pr+'%</span> &nbsp;|&nbsp; 已学 <span>'+dn.toLocaleString()+'</span> / 还剩 <span>'+(T-dn).toLocaleString()+'</span> 词</div>';
+const sb=A.querySelectorAll('.speak-btn');
+sb.forEach(b=>{b.addEventListener('click',function(e){e.stopPropagation();speak(o.name);sb.forEach(x=>x.classList.remove('speaking'));this.classList.add('speaking');setTimeout(()=>this.classList.remove('speaking'),1500);});});
+L();
+}
+
+function PT(arr){
+if(!arr||arr.length===0)return['（暂无释义）'];
+const r=[];let cp='';
+for(const t of arr){const ps=t.split(',');for(let p of ps){p=p.trim();if(!p)continue;const m=p.match(/^([a-z]+\.|art\.|conj\.|prep\.|aux\.|int\.|pron\.|det\.)/i);if(m){cp=m[1];const mn=p.slice(m[0].length).trim();if(mn)r.push({pos:cp,meaning:mn});}else{r.push({pos:cp,meaning:p});}}}
+return r.length>0?r:['（暂无释义）'];
+}
+
+
+function L(){
+if(P)clearInterval(P);
+P=setInterval(()=>{
+const cd=document.getElementById('cd');
+if(!cd){clearInterval(P);return;}
+const ns=N(),ft=F(ns);
+cd.textContent=ft;
+if(ft==='00:00:00'){clearInterval(P);setTimeout(U,1500);}
+},1000);
+}
+
+function U(){
+if(!W)return;
+const idx=Ix();
+if(idx===I&&I>=0)return;
+if(idx<0){I=-1;B();}
+else if(idx>=T){I=T;E();}
+else{I=idx;RW(W[idx],idx);}
+}
+
+async function init(){
+try{
+const r=await fetch('coca20000.json');
+if(!r.ok)throw new Error('HTTP '+r.status);
+W=await r.json();
+if(!Array.isArray(W)||W.length===0)throw new Error('JSON数据格式错误');
+console.log('✅ 已加载 '+W.length.toLocaleString()+' 个单词');
+U();
+setInterval(()=>{const ni=Ix();if(ni!==I)U();},30000);
+}catch(e){
+console.error(e);
+A.innerHTML='<div class="state-msg"><div class="icon">⚠️</div><h2>加载失败</h2><p>'+H(e.message)+'</p><p style="margin-top:12px;color:var(--text-muted)">请确保 coca20000.json 与本页面在同一目录下</p></div>';
+}
+}
+
+init();
+})();
+</script>
+</body>
+</html>
+
